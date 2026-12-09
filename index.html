@@ -2,416 +2,2487 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>THUNDER ⚡ EXPRESS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Thunder Express — แชร์พิกัดกับเพื่อน</title>
 
-    <!-- jquery -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-  
-    <!-- Tailwind css -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-  
-  <!-- Loading Overlay -->
-  <script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.7/dist/loadingoverlay.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans + Noto Sans Thai + Material Symbols Rounded -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..500,0..1,0&display=swap"
+    rel="stylesheet"
+  />
 
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
-
-  <!-- Sweet Alert -->
-  <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-  
-  
-  <!-- LIFF SDK -->
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <!-- Leaflet CSS -->
   <link
     rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
   />
-  <!-- Font & Icons -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;700&display=swap"
-    rel="stylesheet"
-  />
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-  />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- LINE LIFF SDK -->
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
   <style>
-    * { margin:0; padding:0; box-sizing:border-box; font-family:'Prompt',sans-serif }
-    body { background: rgb(252, 233, 233);
-      background: linear-gradient(0deg, rgba(252, 233, 233, 1) 0%, rgba(224, 244, 241, 1) 26%, rgba(255, 255, 255, 1) 71%); color:#333}
-    .app-container { max-width:100%; margin:0 auto; min-height:100vh; }
-    .header { background:linear-gradient(to right,#1BC5F7,#0084FF); padding:20px; border-radius:0 0 20px 20px; text-align:center; color:#fff; }
-    .user-status { display:flex; align-items:center; justify-content:center; gap:8px }
-    .avatar { width:28px; height:28px; border-radius:50%; background:#fff center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:#FF617E; font-weight:bold }
-    .display-name { font-weight:500 }
+    :root {
+      /* Google Material 3 Light Palette */
+      --bg-canvas: #f8f9fa;
+      --surface: #ffffff;
+      --surface-variant: #f1f3f4;
+      --surface-hover: #f8f9fa;
+      --surface-selected: #f4f8fe;
 
-    .map-card { margin:16px; background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 5px 15px rgba(0,0,0,0.15) }
-    #map { width:100%; height:360px }
-    .action-buttons { display:flex; gap:12px; padding:16px }
-    .action-btn { flex:1; background:linear-gradient(to right,#1BC5F7,#0084FF); color:#fff; border:none; border-radius:30px; padding:14px; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; transition:.2s }
-    .action-btn:active { transform:scale(0.98) }
+      /* Borders */
+      --border-subtle: #e8eaed;
+      --border-strong: #dadce0;
+      --border-focus: #1a73e8;
 
-    .section-title { display:flex; align-items:center; gap:6px; padding:0 20px; margin:20px 0 12px; font-size:16px; font-weight:500; color:#444 }
-    .friend-list { padding:0 16px }
-    .friend-item { display:flex; align-items:center; background:#fff; border-radius:20px; padding:12px 16px; margin-bottom:12px; box-shadow:0 5px 15px rgba(0,0,0,0.15) }
-    .friend-avatar { width:50px; height:50px; border-radius:50%; background-size:cover; background-position:center; margin-right:12px }
-    .friend-info { flex:1 }
-    .friend-name { font-weight:700; font-size:16px; margin-bottom:4px }
-    .friend-time { font-size:12px; color:#777 }
-    .navigate-btn { background:linear-gradient(to right,#1BC5F7,#0084FF); color:#fff; border:none; border-radius:20px; padding:8px 14px; font-size:14px; font-weight:500; display:flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 3px 8px rgba(0,132,255,0.25) }
+      /* Ink / Text */
+      --ink-primary: #202124;
+      --ink-secondary: #5f6368;
+      --ink-muted: #70757a;
 
-    
-.friend-marker {
-  border: 3px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-}
-    
+      /* Google Brand Tokens */
+      --google-blue: #1a73e8;
+      --google-blue-hover: #1557b0;
+      --google-blue-tonal: #e8f0fe;
+      --google-blue-tonal-hover: #d2e3fc;
+      --google-blue-text: #1967d2;
+
+      --google-green: #1e8e3e;
+      --google-green-tonal: #e6f4ea;
+      --line-green: #06c755;
+
+      --google-red: #d93025;
+      --google-red-tonal: #fce8e6;
+
+      --google-amber: #f9ab00;
+      --google-amber-tonal: #fef7e0;
+
+      /* Elevation */
+      --shadow-xs: 0 1px 2px rgba(60, 64, 67, 0.08);
+      --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.12), 0 2px 6px rgba(60, 64, 67, 0.06);
+      --shadow-md: 0 1px 3px rgba(60, 64, 67, 0.14), 0 6px 16px rgba(60, 64, 67, 0.08);
+      --shadow-fab: 0 1px 3px rgba(60, 64, 67, 0.2), 0 4px 10px rgba(60, 64, 67, 0.12);
+
+      /* Radii */
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+
+      /* Font */
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+    }
+
+    .material-symbols-rounded {
+      font-family: 'Material Symbols Rounded';
+      font-weight: 400;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      user-select: none;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .material-symbols-rounded.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* ==================== TOP APP BAR ==================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      height: 64px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--google-blue-tonal);
+      color: var(--google-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .brand-mark .material-symbols-rounded {
+      font-size: 21px;
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-name {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-weight: 400;
+      color: var(--ink-secondary);
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 4px 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      max-width: 210px;
+      min-width: 0;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .user-pill:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--google-blue-tonal);
+      color: var(--google-blue-text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .display-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Indeterminate Google Material Progress Bar */
+    .top-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      overflow: hidden;
+      background: transparent;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .top-progress.active {
+      opacity: 1;
+      background: var(--google-blue-tonal);
+    }
+
+    .top-progress-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -40%;
+      width: 40%;
+      background: var(--google-blue);
+      border-radius: var(--radius-pill);
+      animation: indeterminate-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes indeterminate-slide {
+      0% { left: -40%; width: 35%; }
+      50% { left: 30%; width: 55%; }
+      100% { left: 105%; width: 30%; }
+    }
+
+    /* ==================== MAIN SHELL ==================== */
+    .app-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .app-main {
+        padding: 28px 24px 56px;
+      }
+
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.32fr) minmax(350px, 1fr);
+        gap: 28px;
+      }
+
+      .map-column {
+        position: sticky;
+        top: 88px;
+      }
+    }
+
+    /* ==================== MAP CARD ==================== */
+    .map-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .map-stage {
+      position: relative;
+      background: #edf1f5;
+    }
+
+    #map {
+      width: 100%;
+      height: 360px;
+      z-index: 1;
+    }
+
+    /* Subtle calm Google-minimal tone on standard OSM map tiles */
+    #map.map-clean-tone .leaflet-tile-pane {
+      filter: saturate(0.76) contrast(0.95) brightness(1.03);
+    }
+
+    @media (min-width: 960px) {
+      #map {
+        height: 490px;
+      }
+    }
+
+    /* Floating GPS Status Pill */
+    .gps-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 450;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(60, 64, 67, 0.1);
+      box-shadow: var(--shadow-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      max-width: calc(100% - 28px);
+    }
+
+    .gps-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--google-amber);
+      box-shadow: 0 0 0 3px rgba(249, 171, 0, 0.22);
+    }
+
+    .gps-pill[data-state="ready"] .gps-dot {
+      background: var(--google-green);
+      box-shadow: 0 0 0 3px rgba(30, 142, 62, 0.2);
+    }
+
+    .gps-pill[data-state="fallback"] .gps-dot {
+      background: var(--ink-muted);
+      box-shadow: none;
+    }
+
+    .gps-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gps-coords {
+      color: var(--ink-muted);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      display: none;
+    }
+
+    @media (min-width: 480px) {
+      .gps-coords {
+        display: inline;
+      }
+    }
+
+    /* Floating Google Maps-Style Controls */
+    .map-fab-stack {
+      position: absolute;
+      right: 14px;
+      bottom: 16px;
+      z-index: 450;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .map-fab {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(60, 64, 67, 0.08);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      box-shadow: var(--shadow-fab);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .map-fab:hover {
+      background: var(--surface-variant);
+      color: var(--ink-primary);
+    }
+
+    .map-fab:active {
+      transform: scale(0.95);
+    }
+
+    .map-fab.is-active {
+      color: var(--google-blue);
+      background: var(--google-blue-tonal);
+    }
+
+    .zoom-group {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid rgba(60, 64, 67, 0.08);
+      box-shadow: var(--shadow-fab);
+      overflow: hidden;
+    }
+
+    .zoom-btn {
+      width: 40px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .zoom-btn:hover {
+      background: var(--surface-variant);
+      color: var(--ink-primary);
+    }
+
+    .zoom-btn + .zoom-btn {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Action Bar */
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .action-btn {
+      flex: 1;
+      height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .action-btn:active {
+      transform: scale(0.985);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .action-btn-primary {
+      background: var(--google-blue);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(26, 115, 232, 0.25);
+    }
+
+    .action-btn-primary:hover:not(:disabled) {
+      background: var(--google-blue-hover);
+      box-shadow: 0 2px 8px rgba(26, 115, 232, 0.32);
+    }
+
+    .action-btn-secondary {
+      background: var(--surface);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .action-btn-secondary:hover:not(:disabled) {
+      background: var(--surface-variant);
+      border-color: #c4c7c5;
+    }
+
+    .line-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--line-green);
+      flex-shrink: 0;
+    }
+
+    /* ==================== FRIENDS PANEL ==================== */
+    .friends-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      background: var(--google-blue-tonal);
+      color: var(--google-blue-text);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-variant);
+      color: var(--ink-primary);
+    }
+
+    .icon-btn.spinning .material-symbols-rounded {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Google Search Pill & Filter Chips */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--ink-secondary);
+      pointer-events: none;
+      font-size: 20px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 40px 0 44px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-primary);
+      font-size: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:hover {
+      border-color: #bdc1c6;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      background: var(--surface-variant);
+      color: var(--ink-primary);
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-chip .material-symbols-rounded {
+      font-size: 16px;
+    }
+
+    .filter-chip:hover {
+      background: var(--surface-variant);
+      color: var(--ink-primary);
+    }
+
+    .filter-chip.active {
+      background: var(--google-blue-tonal);
+      border-color: transparent;
+      color: var(--google-blue-text);
+    }
+
+    /* Friend List & Cards */
+    .friend-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .friend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .friend-item:hover {
+      border-color: #d2e3fc;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .friend-item.is-selected {
+      background: var(--surface-selected);
+      border-color: #aecbfa;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .friend-main {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .friend-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--google-blue-tonal);
+      color: var(--google-blue-text);
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--border-subtle);
+    }
+
+    .friend-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .friend-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .friend-title-row {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .friend-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .distance-tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--google-blue-text);
+      background: var(--google-blue-tonal);
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.5;
+    }
+
+    .friend-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .friend-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .friend-meta-item .material-symbols-rounded {
+      font-size: 14px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .friend-meta-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .friend-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .navigate-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--google-blue-tonal);
+      color: var(--google-blue-text);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .navigate-btn .material-symbols-rounded {
+      font-size: 18px;
+    }
+
+    .navigate-btn:hover {
+      background: var(--google-blue-tonal-hover);
+    }
+
+    .navigate-btn:active {
+      transform: scale(0.97);
+    }
+
     .delete-btn {
-  /* fallback if not using Tailwind */
-  background: #e53e3e;
-  color: white;
-  padding: 0.25rem 0.75rem;
-  border-radius: 0.375rem;
-  margin-left: 0.5rem;
-  font-size: 0.875rem;
-}
-.delete-btn:hover {
-  background: #c53030;
-}
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
 
-    
-</style>
+    .delete-btn .material-symbols-rounded {
+      font-size: 19px;
+    }
 
+    .delete-btn:hover {
+      background: var(--google-red-tonal);
+      color: var(--google-red);
+    }
+
+    /* Empty & Skeleton States */
+    .state-card {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--surface-variant);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .state-icon .material-symbols-rounded {
+      font-size: 24px;
+    }
+
+    .state-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .state-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      max-width: 280px;
+    }
+
+    .skeleton-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .skeleton-circle,
+    .skeleton-line,
+    .skeleton-pill {
+      background: linear-gradient(90deg, #f1f3f4 25%, #e8eaed 50%, #f1f3f4 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+
+    .skeleton-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .skeleton-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      border-radius: 6px;
+    }
+
+    .skeleton-pill {
+      width: 72px;
+      height: 32px;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ==================== CUSTOM LEAFLET MARKERS & POPUPS ==================== */
+    .user-dot-marker {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-dot-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(26, 115, 232, 0.28);
+      animation: gps-pulse 2.2s ease-out infinite;
+    }
+
+    .user-dot-core {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--google-blue);
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(26, 115, 232, 0.55);
+    }
+
+    @keyframes gps-pulse {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(2.35); opacity: 0; }
+    }
+
+    .friend-pin {
+      position: relative;
+      width: 44px;
+      height: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.18s ease;
+    }
+
+    .friend-pin:hover,
+    .friend-pin.active {
+      transform: translateY(-3px) scale(1.06);
+    }
+
+    .friend-pin-head {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--google-blue-tonal);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(32, 33, 36, 0.28);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--google-blue-text);
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .friend-pin.active .friend-pin-head {
+      border-color: var(--google-blue);
+      box-shadow: 0 3px 12px rgba(26, 115, 232, 0.4);
+    }
+
+    .friend-pin-head img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .friend-pin-tip {
+      width: 0;
+      height: 0;
+      margin-top: -2px;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid #ffffff;
+      filter: drop-shadow(0 2px 2px rgba(32, 33, 36, 0.18));
+    }
+
+    .friend-pin.active .friend-pin-tip {
+      border-top-color: var(--google-blue);
+    }
+
+    /* Clean Google-Style Leaflet Popups */
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px !important;
+      padding: 0 !important;
+      box-shadow: var(--shadow-md) !important;
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-sans) !important;
+    }
+
+    .leaflet-popup-content {
+      margin: 14px 16px !important;
+      min-width: 170px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-primary);
+    }
+
+    .leaflet-popup-tip {
+      box-shadow: none !important;
+    }
+
+    .leaflet-container a.leaflet-popup-close-button {
+      top: 8px !important;
+      right: 8px !important;
+      color: var(--ink-secondary) !important;
+      width: 24px !important;
+      height: 24px !important;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .leaflet-container a.leaflet-popup-close-button:hover {
+      background: var(--surface-variant);
+      color: var(--ink-primary) !important;
+    }
+
+    .popup-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+      padding-right: 18px;
+    }
+
+    .popup-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    .popup-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--google-blue-tonal);
+      color: var(--google-blue-text) !important;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .popup-nav-link:hover {
+      background: var(--google-blue-tonal-hover);
+    }
+
+    .leaflet-control-attribution {
+      font-family: var(--font-sans) !important;
+      font-size: 10px !important;
+      background: rgba(255, 255, 255, 0.78) !important;
+      color: var(--ink-muted) !important;
+      border-top-right-radius: 8px;
+      padding: 1px 6px !important;
+    }
+
+    .leaflet-control-attribution a {
+      color: var(--ink-secondary) !important;
+    }
+
+    /* ==================== GOOGLE MATERIAL 3 SWEETALERT2 ==================== */
+    .swal2-popup.g-modal {
+      border-radius: 28px !important;
+      padding: 26px 24px 22px !important;
+      font-family: var(--font-sans) !important;
+      box-shadow: 0 12px 36px rgba(32, 33, 36, 0.18) !important;
+      border: 1px solid var(--border-subtle);
+      width: min(400px, calc(100vw - 32px)) !important;
+      text-align: left !important;
+    }
+
+    .swal2-popup.g-modal .swal2-title {
+      font-size: 20px !important;
+      font-weight: 600 !important;
+      color: var(--ink-primary) !important;
+      padding: 0 !important;
+      text-align: left !important;
+    }
+
+    .swal2-popup.g-modal .swal2-html-container,
+    .swal2-popup.g-modal .swal2-input-label {
+      font-size: 14px !important;
+      color: var(--ink-secondary) !important;
+      margin: 8px 0 0 !important;
+      padding: 0 !important;
+      text-align: left !important;
+      justify-content: flex-start !important;
+    }
+
+    .swal2-popup.g-modal .swal2-input {
+      width: 100% !important;
+      height: 46px !important;
+      margin: 16px 0 4px !important;
+      padding: 0 16px !important;
+      border-radius: 12px !important;
+      border: 1px solid var(--border-strong) !important;
+      background: var(--surface) !important;
+      color: var(--ink-primary) !important;
+      font-size: 14.5px !important;
+      box-shadow: none !important;
+      box-sizing: border-box !important;
+    }
+
+    .swal2-popup.g-modal .swal2-validation-message {
+      margin: 8px 0 0 !important;
+      padding: 8px 12px !important;
+      border-radius: 10px !important;
+      background: var(--google-red-tonal) !important;
+      color: var(--google-red) !important;
+      font-size: 12.5px !important;
+      justify-content: flex-start !important;
+    }
+
+    .swal2-popup.g-modal .swal2-input:focus {
+      border-color: var(--google-blue) !important;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14) !important;
+    }
+
+    .swal2-popup.g-modal .swal2-actions {
+      gap: 8px !important;
+      margin-top: 22px !important;
+      width: 100%;
+      justify-content: flex-end !important;
+    }
+
+    .swal2-popup.g-modal .g-btn-confirm {
+      height: 40px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--google-blue);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .swal2-popup.g-modal .g-btn-confirm:hover {
+      background: var(--google-blue-hover);
+    }
+
+    .swal2-popup.g-modal .g-btn-danger {
+      height: 40px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--google-red);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .swal2-popup.g-modal .g-btn-danger:hover {
+      background: #b3261e;
+    }
+
+    .swal2-popup.g-modal .g-btn-cancel {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--google-blue-text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .swal2-popup.g-modal .g-btn-cancel:hover {
+      background: var(--google-blue-tonal);
+    }
+
+    .swal2-popup.g-toast {
+      border-radius: 14px !important;
+      padding: 12px 18px !important;
+      font-family: var(--font-sans) !important;
+      box-shadow: var(--shadow-md) !important;
+      background: #202124 !important;
+      color: #ffffff !important;
+    }
+
+    .swal2-popup.g-toast .swal2-title {
+      font-size: 13.5px !important;
+      font-weight: 500 !important;
+      color: #ffffff !important;
+      margin: 0 !important;
+    }
+
+    /* ==================== FOOTER ==================== */
+    .app-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 18px 20px;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .footer-socials {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .social-link {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .social-link.fb:hover {
+      background: var(--google-blue-tonal);
+      color: #1877f2;
+    }
+
+    .social-link.yt:hover {
+      background: var(--google-red-tonal);
+      color: #ff0000;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner {
+        padding: 0 16px;
+        height: 60px;
+      }
+
+      .brand-text {
+        font-size: 16.5px;
+      }
+
+      .app-main {
+        padding: 14px 14px 32px;
+      }
+
+      .map-card {
+        border-radius: 20px;
+      }
+
+      #map {
+        height: 330px;
+      }
+
+      .gps-pill {
+        top: 10px;
+        left: 10px;
+        padding: 5px 11px;
+        font-size: 12px;
+      }
+
+      .map-fab-stack {
+        right: 10px;
+        bottom: 12px;
+        gap: 8px;
+      }
+
+      .action-buttons {
+        padding: 12px;
+        gap: 8px;
+      }
+
+      .action-btn {
+        height: 44px;
+        padding: 0 14px;
+        font-size: 13.5px;
+      }
+
+      .friend-item {
+        padding: 12px 14px;
+      }
+
+      .navigate-btn span.btn-label {
+        display: none;
+      }
+
+      .navigate-btn {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        justify-content: center;
+      }
+
+      .footer-inner {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
+    /* Accessible Focus Ring */
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--google-blue);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
-  <div class="app-container">
-    <!-- HEADER -->
-    <div class="header">
-          <h2 class="text-3xl font-semibold text-white-700"> THUNDER ⚡ EXPRESS</h2>
-      <div class="user-status mt-4">
-        USER : <div class="avatar"></div>
+  <!-- TOP APP BAR -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="material-symbols-rounded">bolt</span>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Thunder</span>
+          <span class="brand-sub">Express</span>
+        </span>
+      </div>
+
+      <div class="user-pill" title="บัญชีผู้ใช้งาน">
+        <div class="avatar" id="user-avatar" aria-hidden="true">
+          <span class="material-symbols-rounded" style="font-size: 16px;">person</span>
+        </div>
         <span class="display-name">Sanwithz Webapp</span>
       </div>
     </div>
 
-    <!-- MAP & ACTIONS -->
-    <div class="map-card">
-      <div id="map"></div>
-      <div class="action-buttons">
-        <button id="btn-share" class="action-btn text-sm">
-          <i class="fas fa-rocket"></i>แชร์พิกัดของฉัน
-        </button>
-        <button id="btn-picker" class="action-btn text-sm">
-          <i class="fas fa-share-alt"></i>แชร์ผ่าน LINE
-        </button>
-        <button id="btn-refresh" class="action-btn" style="display:none">
-          <i class="fas fa-sync-alt"></i>รีเฟรชโปรไฟล์
-        </button>
-      </div>
+    <div class="top-progress" id="top-progress" role="progressbar" aria-label="กำลังโหลด">
+      <div class="top-progress-bar"></div>
     </div>
-  <!-- FRIEND LIST -->
-<div class="section-title">
-  <span>🧭</span>
-  <span>เพื่อนใกล้ฉัน มีใครบ้าง</span>
-</div>
-<ul class="friend-list"></ul>
+  </header>
 
-  </div>
-  
-  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <!-- MAIN WORKSPACE -->
+  <main class="app-main">
+    <div class="workspace-grid">
+      <!-- LEFT: MAP & PRIMARY ACTIONS -->
+      <section class="map-column" aria-label="แผนที่และการแชร์พิกัด">
+        <div class="map-card">
+          <div class="map-stage">
+            <div id="map"></div>
 
-    <script>
-  const liffId     = "2007533959-l0B390og";
-  const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbw_jCAwxTFErgt9H3aul4_gL4Mq-vIDvGBOOotjWAyOS9LRoodD7X2Z2VRbqIUSPaOp/exec";
-  let map, meProfile, myCoords;
-  const friendMarkers = [];
+            <!-- Live GPS Pill -->
+            <div class="gps-pill" id="gps-pill" data-state="locating">
+              <span class="gps-dot" aria-hidden="true"></span>
+              <span class="gps-label" id="gps-label">กำลังค้นหาตำแหน่งของคุณ...</span>
+              <span class="gps-coords" id="gps-coords"></span>
+            </div>
 
-  // 1) Initialize LIFF & get profile
-  async function initializeLiff() {
-    await liff.init({ liffId, withLoginOnExternalBrowser: true });
-    if (!liff.isLoggedIn()) return liff.login();
-    meProfile = await liff.getProfile();
-    $('.avatar').css('background-image', `url(${meProfile.pictureUrl})`);
-    $('.display-name').text(meProfile.displayName);
-  }
+            <!-- Floating Map Controls -->
+            <div class="map-fab-stack">
+              <button
+                type="button"
+                class="map-fab"
+                id="btn-layer"
+                title="สลับมุมมองแผนที่ / ดาวเทียม"
+                aria-label="สลับมุมมองแผนที่หรือดาวเทียม"
+              >
+                <span class="material-symbols-rounded">layers</span>
+              </button>
 
-  // 2) Initialize map after geolocation
-  function initMap() {
-    map = L.map('map');
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{ attribution:'' }).addTo(map);
+              <button
+                type="button"
+                class="map-fab"
+                id="btn-locate"
+                title="ไปยังตำแหน่งของฉัน"
+                aria-label="ไปยังตำแหน่งของฉัน"
+              >
+                <span class="material-symbols-rounded">my_location</span>
+              </button>
 
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(pos => {
-        myCoords = [pos.coords.latitude, pos.coords.longitude];
-        map.setView(myCoords, 15);
-        L.circleMarker(myCoords, {
-          radius:8, fillColor:'#007AFF', color:'#fff', weight:2, fillOpacity:0.9
-        }).addTo(map).bindPopup('คุณอยู่ที่นี่').openPopup();
-        loadFriendsOnMap();
-      }, () => {
-        map.setView([13.7563,100.5018],13);
-        loadFriendsOnMap();
-      });
-    } else {
-      map.setView([13.7563,100.5018],13);
-      loadFriendsOnMap();
-    }
-  }
+              <div class="zoom-group" role="group" aria-label="ซูมแผนที่">
+                <button type="button" class="zoom-btn" id="btn-zoom-in" title="ซูมเข้า" aria-label="ซูมเข้า">
+                  <span class="material-symbols-rounded">add</span>
+                </button>
+                <button type="button" class="zoom-btn" id="btn-zoom-out" title="ซูมออก" aria-label="ซูมออก">
+                  <span class="material-symbols-rounded">remove</span>
+                </button>
+              </div>
+            </div>
+          </div>
 
-  // 3) Load all friends from Sheet
-  async function loadFriendsOnMap() {
-    try {
-      $.LoadingOverlay("show");
-      const res     = await fetch(WEBAPP_URL);
-      const friends = await res.json();
-      friends.forEach(f => appendFriend(f));
-    } catch (e) {
-      console.error('load failed', e);
-      Swal.fire('Error', 'ดึงข้อมูลไม่สำเร็จ', 'error');
-    } finally {
-      $.LoadingOverlay("hide");
-    }
-  }
+          <div class="action-buttons">
+            <button type="button" id="btn-share" class="action-btn action-btn-primary">
+              <span class="material-symbols-rounded">add_location_alt</span>
+              <span>แชร์พิกัดของฉัน</span>
+            </button>
 
-   // 4) Append friend to list & map
-  function appendFriend({ id, name, pictureUrl, timestamp, lat, lng, placeName }) {
-    const $list = $('.friend-list');
-    const displayName = placeName || name;
-    const $item = $(`
-      <div class="friend-item" data-id="${id}">
-        <div class="flex items-center flex-grow w-full gap-4">
-          <div class="friend-avatar" style="background-image:url('${pictureUrl}')"></div>
-          <div class="friend-info">
-            <div class="friend-name">${displayName}</div>
-            ${placeName ? `<div class="friend-sub-info"><i class="fas fa-user opacity-75"></i><span> แชร์โดย: ${name}</span></div>` : ''}
-            <div class="friend-sub-info"><i class="fas fa-clock opacity-75"></i><span> ${new Date(timestamp).toLocaleString('th-TH')}</span></div>
+            <button type="button" id="btn-picker" class="action-btn action-btn-secondary">
+              <svg class="line-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+              </svg>
+              <span>แชร์ผ่าน LINE</span>
+            </button>
+
+            <button type="button" id="btn-refresh" style="display: none;">
+              รีเฟรชโปรไฟล์
+            </button>
           </div>
         </div>
-        <div class="friend-actions">
-          <button class="navigate-btn" title="นำทาง">
-            <i class="fas fa-directions"></i>
-            <span>นำทาง</span>
-          </button>
-          <button class="delete-btn mt-2" title="ลบ" style="border-radius: 20px;padding: 8px 14px;">
-            <i class="fas fa-trash-alt"></i>
-            <span>ลบ</span>
+      </section>
+
+      <!-- RIGHT: NEARBY FRIENDS LIST -->
+      <section class="friends-panel" aria-label="รายการพิกัดเพื่อนใกล้ฉัน">
+        <div class="panel-header">
+          <h1 class="section-title">
+            <span>เพื่อนใกล้ฉัน</span>
+            <span class="count-badge" id="friend-count">0</span>
+          </h1>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-reload-friends"
+            title="อัปเดตข้อมูลพิกัด"
+            aria-label="อัปเดตข้อมูลพิกัด"
+          >
+            <span class="material-symbols-rounded">refresh</span>
           </button>
         </div>
+
+        <!-- Search Input -->
+        <div class="search-box">
+          <span class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="ค้นหาชื่อสถานที่ หรือชื่อเพื่อน..."
+            autocomplete="off"
+            aria-label="ค้นหาชื่อสถานที่หรือชื่อเพื่อน"
+          />
+          <button
+            type="button"
+            id="search-clear"
+            class="search-clear"
+            aria-label="ล้างคำค้นหา"
+            title="ล้าง"
+          >
+            <span class="material-symbols-rounded" style="font-size: 18px;">close</span>
+          </button>
+        </div>
+
+        <!-- Filter & Map Fit Chips -->
+        <div class="chip-row" role="group" aria-label="ตัวกรองและการจัดเรียง">
+          <button type="button" class="filter-chip active" data-sort="newest">
+            <span class="material-symbols-rounded">schedule</span>
+            <span>ล่าสุด</span>
+          </button>
+          <button type="button" class="filter-chip" data-sort="nearest">
+            <span class="material-symbols-rounded">near_me</span>
+            <span>ใกล้ฉันที่สุด</span>
+          </button>
+          <button type="button" class="filter-chip" id="btn-fit-all">
+            <span class="material-symbols-rounded">fit_screen</span>
+            <span>ดูทั้งหมดบนแผนที่</span>
+          </button>
+        </div>
+
+        <!-- Friend Cards Container -->
+        <ul class="friend-list" id="friend-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <p>© <span id="copyright-year"></span> Copyright · พัฒนาโดยครูสิทธิชาติ สิทธิ</p>
+      <div class="footer-socials">
+        <a
+          class="social-link fb"
+          href="https://www.facebook.com/SanwithzWebapp"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Facebook Sanwithz Webapp"
+          title="Facebook"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+          </svg>
+        </a>
+        <a
+          class="social-link yt"
+          href="https://www.youtube.com/@Sanwithz"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="YouTube Sanwithz"
+          title="YouTube"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+        </a>
       </div>
-    `);
-    $list.prepend($item);
+    </div>
+  </footer>
 
-    // Navigate
-    $item.find('.navigate-btn').click(() => {
-      if (!myCoords) return Swal.fire('Error','ยังไม่ระบุตำแหน่งของคุณ','warning');
-      const [myLat, myLng] = myCoords;
-      const url = `https://www.google.com/maps/dir/?api=1`
-                + `&origin=${myLat},${myLng}`
-                + `&destination=${lat},${lng}`;
-      window.open(url,'_blank');
-    });
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-    // Delete
-    $item.find('.delete-btn').click(async () => {
-      const result = await Swal.fire({
-        title: `ลบ ${displayName}?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'ใช่, ลบเลย',
-        cancelButtonText: 'ยกเลิก'
-      });
-      if (!result.isConfirmed) return;
+  <script>
+    const liffId     = "2007533959-l0B390og";
+    const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbw_jCAwxTFErgt9H3aul4_gL4Mq-vIDvGBOOotjWAyOS9LRoodD7X2Z2VRbqIUSPaOp/exec";
 
-      try {
-        $.LoadingOverlay("show");
-        const res  = await fetch(WEBAPP_URL, {
-          method:'POST',
-          headers:{'Content-Type':'text/plain'},
-          body: JSON.stringify({ action:'delete', id })
-        });
-        const json = await res.json();
-        if (json.status === 'deleted') {
-          $item.remove();
-          const idx = friendMarkers.findIndex(m => m.id === id);
-          if (idx > -1) {
-            map.removeLayer(friendMarkers[idx].marker);
-            friendMarkers.splice(idx,1);
-          }
-          Swal.fire('ลบแล้ว!', '', 'success');
-        } else {
-          Swal.fire('ไม่พบข้อมูล', '', 'info');
-        }
-      } catch (e) {
-        console.error('delete failed', e);
-        Swal.fire('Error','ลบไม่สำเร็จ','error');
-      } finally {
-        $.LoadingOverlay("hide");
-      }
-    });
+    const DEFAULT_CENTER = [13.7563, 100.5018];
 
-    // Map marker
-    const icon   = L.icon({ iconUrl:pictureUrl, iconSize:[40,40], iconAnchor:[20,20], className:'friend-marker' });
-    const marker = L.marker([lat,lng],{icon})
-                    .addTo(map)
-                    .bindPopup(`<b>${displayName}</b><br>${placeName ? `แชร์โดย: ${name}<br>` : ''}${new Date(timestamp).toLocaleString('th-TH')}`);
-    friendMarkers.push({ id, marker });
-  }
+    let map;
+    let baseLayerClean;
+    let baseLayerSatellite;
+    let isSatellite = false;
+    let userLocationMarker = null;
 
-  // 5) Share & Save
-  // <!-- UPDATED 6: This function now accepts the 'placeName' from the prompt -->
-  async function shareAndSave(placeName) {
-    if (!meProfile) await initializeLiff();
-    if (!myCoords) return Swal.fire('Error','ยังไม่ระบุตำแหน่งของคุณ','warning');
-    const [lat, lng] = myCoords;
-    // <!-- UPDATED 7: Add 'placeName' to the data sent to your backend -->
-    const payload    = { 
-        name: meProfile.displayName, 
-        pictureUrl: meProfile.pictureUrl, 
-        lat, 
-        lng, 
-        placeName 
-    };
+    let meProfile = null;
+    let myCoords = null;
+    let friendsData = [];
+    let selectedId = null;
+    let sortMode = 'newest';
+    let searchQuery = '';
+    const friendMarkers = new Map();
 
-    try {
-      $.LoadingOverlay("show");
-      const res  = await fetch(WEBAPP_URL, {
-        method:'POST',
-        headers:{'Content-Type':'text/plain'},
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
-      if (json.status !== 'success') throw json;
-      // <!-- UPDATED 8: Pass the new 'placeName' to the appendFriend function -->
-      appendFriend({
-        id: json.id,
-        name: meProfile.displayName,
-        pictureUrl: meProfile.pictureUrl,
-        timestamp: new Date(),
-        lat, 
+    // DOM References
+    const elProgress     = document.getElementById('top-progress');
+    const elAvatar       = document.getElementById('user-avatar');
+    const elDisplayName  = document.querySelector('.display-name');
+    const elGpsPill      = document.getElementById('gps-pill');
+    const elGpsLabel     = document.getElementById('gps-label');
+    const elGpsCoords    = document.getElementById('gps-coords');
+    const elFriendList   = document.getElementById('friend-list');
+    const elFriendCount  = document.getElementById('friend-count');
+    const elSearchInput  = document.getElementById('search-input');
+    const elSearchClear  = document.getElementById('search-clear');
+    const elReloadBtn    = document.getElementById('btn-reload-friends');
+    const elLayerBtn     = document.getElementById('btn-layer');
+
+    document.getElementById('copyright-year').textContent = new Date().getFullYear();
+
+    // ==================== UI HELPERS ====================
+    let loadingCounter = 0;
+    function setLoading(active) {
+      loadingCounter = active ? loadingCounter + 1 : Math.max(0, loadingCounter - 1);
+      elProgress.classList.toggle('active', loadingCounter > 0);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUrl(url) {
+      if (typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : '';
+    }
+
+    function getInitial(name) {
+      const cleaned = String(name || '?').trim();
+      return cleaned ? cleaned.charAt(0).toUpperCase() : '?';
+    }
+
+    function formatThaiDateTime(ts) {
+      const date = new Date(ts);
+      if (Number.isNaN(date.getTime())) return '';
+      return date.toLocaleString('th-TH', {
+        day: 'numeric',
+        month: 'short',
+        year: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function computeDistanceMeters(coordA, coordB) {
+      if (!coordA || !coordB) return null;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371000;
+      const dLat = toRad(coordB[0] - coordA[0]);
+      const dLng = toRad(coordB[1] - coordA[1]);
+      const lat1 = toRad(coordA[0]);
+      const lat2 = toRad(coordB[0]);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDistance(meters) {
+      if (meters == null || !Number.isFinite(meters)) return '';
+      if (meters < 1000) return `${Math.round(meters)} ม.`;
+      return `${(meters / 1000).toFixed(1)} กม.`;
+    }
+
+    const GoogleModal = Swal.mixin({
+      buttonsStyling: false,
+      reverseButtons: true,
+      customClass: {
+        popup: 'g-modal',
+        confirmButton: 'g-btn-confirm',
+        cancelButton: 'g-btn-cancel'
+      }
+    });
+
+    const GoogleToast = Swal.mixin({
+      toast: true,
+      position: 'bottom-end',
+      showConfirmButton: false,
+      timer: 2600,
+      timerProgressBar: false,
+      customClass: {
+        popup: 'g-toast'
+      }
+    });
+
+    function showSkeleton() {
+      elFriendList.innerHTML = Array.from({ length: 3 }).map(() => `
+        <li class="skeleton-item" aria-hidden="true">
+          <div class="skeleton-circle"></div>
+          <div class="skeleton-lines">
+            <div class="skeleton-line" style="width: 58%;"></div>
+            <div class="skeleton-line" style="width: 82%; height: 10px;"></div>
+          </div>
+          <div class="skeleton-pill"></div>
+        </li>
+      `).join('');
+    }
+
+    function updateGpsBanner(state, label, coords = null) {
+      elGpsPill.setAttribute('data-state', state);
+      elGpsLabel.textContent = label;
+      elGpsCoords.textContent = coords
+        ? `· ${coords[0].toFixed(4)}, ${coords[1].toFixed(4)}`
+        : '';
+    }
+
+    // ==================== 1) INITIALIZE LIFF ====================
+    async function initializeLiff() {
+      if (typeof liff === 'undefined') return;
+      try {
+        await liff.init({ liffId, withLoginOnExternalBrowser: true });
+        if (!liff.isLoggedIn()) {
+          liff.login();
+          return;
+        }
+        meProfile = await liff.getProfile();
+        const safePic = sanitizeUrl(meProfile.pictureUrl);
+        if (safePic) {
+          elAvatar.innerHTML = `<img src="${escapeHtml(safePic)}" alt="" referrerpolicy="no-referrer" />`;
+        } else {
+          elAvatar.textContent = getInitial(meProfile.displayName);
+        }
+        elDisplayName.textContent = meProfile.displayName || 'ผู้ใช้งาน LINE';
+      } catch (err) {
+        console.warn('LIFF initialization error:', err);
+      }
+    }
+
+    // ==================== 2) INITIALIZE MAP ====================
+    function initMap() {
+      const mapEl = document.getElementById('map');
+      mapEl.classList.add('map-clean-tone');
+
+      map = L.map('map', {
+        zoomControl: false,
+        attributionControl: true
+      });
+      map.attributionControl.setPrefix(false);
+
+      baseLayerClean = L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+          attribution: '&copy; OpenStreetMap',
+          maxZoom: 19
+        }
+      );
+
+      baseLayerSatellite = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: '&copy; Esri',
+          maxZoom: 19
+        }
+      );
+
+      baseLayerClean.addTo(map);
+      locateUser({ initialLoad: true });
+    }
+
+    function setUserMarker(coords) {
+      if (userLocationMarker) {
+        userLocationMarker.setLatLng(coords);
+        return;
+      }
+      const userIcon = L.divIcon({
+        className: '',
+        html: `
+          <div class="user-dot-marker">
+            <span class="user-dot-pulse"></span>
+            <span class="user-dot-core"></span>
+          </div>
+        `,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+
+      userLocationMarker = L.marker(coords, { icon: userIcon, zIndexOffset: 500 })
+        .addTo(map)
+        .bindPopup('<div class="popup-title">คุณอยู่ที่นี่</div><div class="popup-meta">ตำแหน่งปัจจุบันของคุณ</div>', {
+          autoPanPaddingTopLeft: L.point(16, 62),
+          autoPanPaddingBottomRight: L.point(64, 18)
+        });
+    }
+
+    function locateUser({ initialLoad = false } = {}) {
+      if (!navigator.geolocation) {
+        updateGpsBanner('fallback', 'ไม่รองรับ GPS (แสดงกรุงเทพฯ)');
+        if (initialLoad) {
+          map.setView(DEFAULT_CENTER, 13);
+          loadFriendsOnMap();
+        }
+        return;
+      }
+
+      updateGpsBanner('locating', 'กำลังค้นหาตำแหน่งของคุณ...');
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          myCoords = [pos.coords.latitude, pos.coords.longitude];
+          setUserMarker(myCoords);
+          updateGpsBanner('ready', 'ตำแหน่งพร้อมใช้งาน', myCoords);
+
+          if (initialLoad) {
+            map.setView(myCoords, 15);
+            loadFriendsOnMap();
+          } else {
+            map.flyTo(myCoords, 16, { duration: 0.75 });
+            userLocationMarker.openPopup();
+            renderFriendList();
+          }
+        },
+        () => {
+          updateGpsBanner('fallback', 'ไม่ได้เปิดสิทธิ์ตำแหน่ง');
+          if (initialLoad) {
+            map.setView(DEFAULT_CENTER, 13);
+            loadFriendsOnMap();
+          } else {
+            GoogleToast.fire({ title: 'ไม่สามารถเข้าถึงตำแหน่ง GPS ได้' });
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    }
+
+    // ==================== 3) LOAD FRIENDS FROM SHEET ====================
+    async function loadFriendsOnMap() {
+      try {
+        setLoading(true);
+        elReloadBtn.classList.add('spinning');
+        if (friendsData.length === 0) showSkeleton();
+
+        const res = await fetch(WEBAPP_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const friends = await res.json();
+
+        clearAllMarkers();
+        friendsData = [];
+
+        if (Array.isArray(friends)) {
+          friends.forEach((f) => addFriendRecord(f, { render: false }));
+        }
+
+        renderFriendList();
+      } catch (e) {
+        console.error('load failed', e);
+        if (friendsData.length === 0) {
+          renderEmptyState('ไม่สามารถโหลดข้อมูลได้', 'กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง', 'cloud_off');
+        }
+        GoogleModal.fire({
+          title: 'ดึงข้อมูลไม่สำเร็จ',
+          text: 'ไม่สามารถเชื่อมต่อฐานข้อมูลพิกัดได้ในขณะนี้',
+          icon: 'error',
+          confirmButtonText: 'ตกลง'
+        });
+      } finally {
+        setLoading(false);
+        elReloadBtn.classList.remove('spinning');
+      }
+    }
+
+    function clearAllMarkers() {
+      friendMarkers.forEach((marker) => map.removeLayer(marker));
+      friendMarkers.clear();
+    }
+
+    // ==================== 4) FRIEND RECORD, MARKER & LIST ====================
+    function createFriendMarker(record) {
+      const displayName = record.placeName || record.name || 'ไม่ระบุชื่อ';
+      const safePic = sanitizeUrl(record.pictureUrl);
+      const initial = escapeHtml(getInitial(record.name || displayName));
+      const isSelected = String(selectedId) === String(record.id);
+
+      const avatarMarkup = safePic
+        ? `<img src="${escapeHtml(safePic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove();" />`
+        : initial;
+
+      const icon = L.divIcon({
+        className: '',
+        html: `
+          <div class="friend-pin${isSelected ? ' active' : ''}" data-pin-id="${escapeHtml(record.id)}">
+            <div class="friend-pin-head">${avatarMarkup}</div>
+            <div class="friend-pin-tip"></div>
+          </div>
+        `,
+        iconSize: [44, 50],
+        iconAnchor: [22, 48],
+        popupAnchor: [0, -44]
+      });
+
+      const navHref = myCoords
+        ? `https://www.google.com/maps/dir/?api=1&origin=${myCoords[0]},${myCoords[1]}&destination=${record.lat},${record.lng}`
+        : `https://www.google.com/maps/dir/?api=1&destination=${record.lat},${record.lng}`;
+
+      const popupHtml = `
+        <div class="popup-title">${escapeHtml(displayName)}</div>
+        ${record.placeName ? `<div class="popup-meta">แชร์โดย ${escapeHtml(record.name)}</div>` : ''}
+        <div class="popup-meta">${escapeHtml(formatThaiDateTime(record.timestamp))}</div>
+        <a class="popup-nav-link" href="${navHref}" target="_blank" rel="noopener noreferrer">
+          เปิดใน Google Maps
+        </a>
+      `;
+
+      const marker = L.marker([record.lat, record.lng], { icon })
+        .addTo(map)
+        .bindPopup(popupHtml, {
+          autoPanPaddingTopLeft: L.point(16, 62),
+          autoPanPaddingBottomRight: L.point(64, 18)
+        });
+
+      marker.on('click', () => {
+        highlightFriend(record.id, { fly: false });
+      });
+
+      friendMarkers.set(String(record.id), marker);
+      return marker;
+    }
+
+    function addFriendRecord(raw, { render = true } = {}) {
+      const lat = Number(raw.lat);
+      const lng = Number(raw.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+      const record = {
+        id: String(raw.id),
+        name: raw.name || 'เพื่อน',
+        pictureUrl: raw.pictureUrl || '',
+        timestamp: raw.timestamp || new Date().toISOString(),
+        lat,
+        lng,
+        placeName: raw.placeName ? String(raw.placeName).trim() : ''
+      };
+
+      // Prepend newest record (matches original prepend behavior)
+      friendsData.unshift(record);
+      createFriendMarker(record);
+
+      if (render) renderFriendList();
+      return record;
+    }
+
+    function renderEmptyState(title, desc, iconName = 'location_off') {
+      elFriendList.innerHTML = `
+        <li class="state-card">
+          <div class="state-icon">
+            <span class="material-symbols-rounded">${iconName}</span>
+          </div>
+          <div class="state-title">${escapeHtml(title)}</div>
+          <div class="state-desc">${escapeHtml(desc)}</div>
+        </li>
+      `;
+    }
+
+    function getFilteredAndSortedFriends() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = friendsData.slice();
+
+      if (q) {
+        list = list.filter((f) => {
+          const place = (f.placeName || '').toLowerCase();
+          const name = (f.name || '').toLowerCase();
+          return place.includes(q) || name.includes(q);
+        });
+      }
+
+      if (sortMode === 'nearest' && myCoords) {
+        list.sort((a, b) => {
+          const da = computeDistanceMeters(myCoords, [a.lat, a.lng]) ?? Infinity;
+          const db = computeDistanceMeters(myCoords, [b.lat, b.lng]) ?? Infinity;
+          return da - db;
+        });
+      } else {
+        list.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      }
+
+      return list;
+    }
+
+    function renderFriendList() {
+      elFriendCount.textContent = friendsData.length;
+
+      if (friendsData.length === 0) {
+        renderEmptyState(
+          'ยังไม่มีพิกัดที่แชร์',
+          'แตะ "แชร์พิกัดของฉัน" เพื่อปักหมุดตำแหน่งแรกให้เพื่อนเห็นบนแผนที่',
+          'explore'
+        );
+        return;
+      }
+
+      const visible = getFilteredAndSortedFriends();
+      if (visible.length === 0) {
+        renderEmptyState(
+          'ไม่พบสถานที่ที่ค้นหา',
+          `ไม่พบผลลัพธ์สำหรับ "${searchQuery.trim()}"`,
+          'search_off'
+        );
+        return;
+      }
+
+      elFriendList.innerHTML = '';
+
+      visible.forEach((f) => {
+        const displayName = f.placeName || f.name;
+        const safePic = sanitizeUrl(f.pictureUrl);
+        const initial = escapeHtml(getInitial(f.name || displayName));
+        const distMeters = myCoords ? computeDistanceMeters(myCoords, [f.lat, f.lng]) : null;
+        const distText = formatDistance(distMeters);
+        const timeText = formatThaiDateTime(f.timestamp);
+        const isSelected = String(selectedId) === String(f.id);
+
+        const li = document.createElement('li');
+        li.className = `friend-item${isSelected ? ' is-selected' : ''}`;
+        li.dataset.id = f.id;
+        li.tabIndex = 0;
+
+        li.innerHTML = `
+          <div class="friend-main">
+            <div class="friend-avatar">
+              ${
+                safePic
+                  ? `<img src="${escapeHtml(safePic)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.textContent='${initial}'" />`
+                  : initial
+              }
+            </div>
+            <div class="friend-info">
+              <div class="friend-title-row">
+                <span class="friend-name">${escapeHtml(displayName)}</span>
+              </div>
+              <div class="friend-meta">
+                ${
+                  f.placeName
+                    ? `<span class="friend-meta-item">
+                         <span class="material-symbols-rounded" aria-hidden="true">person</span>
+                         <span class="friend-meta-text">${escapeHtml(f.name)}</span>
+                       </span>`
+                    : ''
+                }
+                <span class="friend-meta-item">
+                  <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+                  <span class="friend-meta-text">${escapeHtml(timeText)}</span>
+                </span>
+                ${distText ? `<span class="distance-tag">${escapeHtml(distText)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="friend-actions">
+            <button type="button" class="navigate-btn" title="นำทางไปยังตำแหน่งนี้" aria-label="นำทางไปยัง ${escapeHtml(displayName)}">
+              <span class="material-symbols-rounded">directions</span>
+              <span class="btn-label">นำทาง</span>
+            </button>
+            <button type="button" class="delete-btn" title="ลบพิกัดนี้" aria-label="ลบ ${escapeHtml(displayName)}">
+              <span class="material-symbols-rounded">delete_outline</span>
+            </button>
+          </div>
+        `;
+
+        // Click card -> focus marker on map
+        li.addEventListener('click', (evt) => {
+          if (evt.target.closest('button')) return;
+          highlightFriend(f.id, { fly: true });
+        });
+
+        li.addEventListener('keydown', (evt) => {
+          if ((evt.key === 'Enter' || evt.key === ' ') && !evt.target.closest('button')) {
+            evt.preventDefault();
+            highlightFriend(f.id, { fly: true });
+          }
+        });
+
+        // Navigate
+        li.querySelector('.navigate-btn').addEventListener('click', (evt) => {
+          evt.stopPropagation();
+          if (!myCoords) {
+            return GoogleModal.fire({
+              title: 'ยังไม่พบตำแหน่งของคุณ',
+              text: 'กรุณาเปิดสิทธิ์การเข้าถึงตำแหน่ง (GPS) ก่อนเริ่มนำทาง',
+              icon: 'warning',
+              confirmButtonText: 'ตกลง'
+            });
+          }
+          const [myLat, myLng] = myCoords;
+          const url = `https://www.google.com/maps/dir/?api=1&origin=${myLat},${myLng}&destination=${f.lat},${f.lng}`;
+          window.open(url, '_blank', 'noopener,noreferrer');
+        });
+
+        // Delete
+        li.querySelector('.delete-btn').addEventListener('click', (evt) => {
+          evt.stopPropagation();
+          confirmDeleteFriend(f);
+        });
+
+        elFriendList.appendChild(li);
+      });
+    }
+
+    function highlightFriend(id, { fly = true } = {}) {
+      selectedId = String(id);
+
+      // Update list selection class
+      document.querySelectorAll('.friend-item').forEach((item) => {
+        item.classList.toggle('is-selected', item.dataset.id === selectedId);
+      });
+
+      // Update marker active visual
+      document.querySelectorAll('.friend-pin').forEach((pin) => {
+        pin.classList.toggle('active', pin.dataset.pinId === selectedId);
+      });
+
+      const record = friendsData.find((f) => String(f.id) === selectedId);
+      const marker = friendMarkers.get(selectedId);
+
+      if (record && marker && fly) {
+        const targetZoom = Math.max(map.getZoom(), 16);
+        map.once('moveend', () => {
+          marker.openPopup();
+        });
+        map.flyTo([record.lat, record.lng], targetZoom, { duration: 0.65 });
+        if (window.innerWidth < 960) {
+          document.querySelector('.map-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    async function confirmDeleteFriend(record) {
+      const displayName = record.placeName || record.name;
+      const result = await GoogleModal.fire({
+        title: `ลบ "${displayName}"?`,
+        text: 'พิกัดนี้จะถูกลบออกจากแผนที่และรายการของทุกคน',
+        showCancelButton: true,
+        confirmButtonText: 'ลบพิกัด',
+        cancelButtonText: 'ยกเลิก',
+        customClass: {
+          popup: 'g-modal',
+          confirmButton: 'g-btn-danger',
+          cancelButton: 'g-btn-cancel'
+        }
+      });
+
+      if (!result.isConfirmed) return;
+
+      try {
+        setLoading(true);
+        const res = await fetch(WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ action: 'delete', id: record.id })
+        });
+        const json = await res.json();
+
+        if (json.status === 'deleted') {
+          friendsData = friendsData.filter((f) => String(f.id) !== String(record.id));
+          const marker = friendMarkers.get(String(record.id));
+          if (marker) {
+            map.removeLayer(marker);
+            friendMarkers.delete(String(record.id));
+          }
+          if (String(selectedId) === String(record.id)) selectedId = null;
+          renderFriendList();
+          GoogleToast.fire({ title: `ลบ "${displayName}" เรียบร้อยแล้ว` });
+        } else {
+          GoogleModal.fire({
+            title: 'ไม่พบข้อมูล',
+            text: 'รายการนี้อาจถูกลบไปแล้ว',
+            icon: 'info',
+            confirmButtonText: 'ตกลง'
+          });
+        }
+      } catch (e) {
+        console.error('delete failed', e);
+        GoogleModal.fire({
+          title: 'ลบไม่สำเร็จ',
+          text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง',
+          icon: 'error',
+          confirmButtonText: 'ตกลง'
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // ==================== 5) SHARE & SAVE ====================
+    async function shareAndSave(placeName) {
+      if (!meProfile) await initializeLiff();
+      if (!myCoords) {
+        return GoogleModal.fire({
+          title: 'ยังไม่พบตำแหน่งของคุณ',
+          text: 'กรุณาเปิดสิทธิ์ GPS แล้วลองใหม่อีกครั้ง',
+          icon: 'warning',
+          confirmButtonText: 'ตกลง'
+        });
+      }
+
+      if (!meProfile) {
+        return GoogleModal.fire({
+          title: 'กรุณาเข้าสู่ระบบ LINE',
+          text: 'ต้องเข้าสู่ระบบผ่าน LINE LIFF เพื่อแชร์พิกัดของคุณ',
+          icon: 'info',
+          confirmButtonText: 'ตกลง'
+        });
+      }
+
+      const [lat, lng] = myCoords;
+      const payload = {
+        name: meProfile.displayName,
+        pictureUrl: meProfile.pictureUrl,
+        lat,
         lng,
         placeName
-      });
-      Swal.fire('สำเร็จ!', 'แชร์พิกัดเรียบร้อย', 'success');
-    } catch (e) {
-      console.error('share failed', e);
-      Swal.fire('Error','บันทึกไม่สำเร็จ','error');
-    } finally {
-      $.LoadingOverlay("hide");
-    }
-  }
+      };
 
-  // <!-- NEW FUNCTION: Prompt the user for a place name -->
-  async function promptForPlaceName() {
-    const { value: placeName } = await Swal.fire({
+      const btnShare = document.getElementById('btn-share');
+      try {
+        setLoading(true);
+        btnShare.disabled = true;
+
+        const res = await fetch(WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status !== 'success') throw json;
+
+        const added = addFriendRecord({
+          id: json.id,
+          name: meProfile.displayName,
+          pictureUrl: meProfile.pictureUrl,
+          timestamp: new Date().toISOString(),
+          lat,
+          lng,
+          placeName
+        });
+
+        if (added) highlightFriend(added.id, { fly: true });
+        GoogleToast.fire({ title: `แชร์พิกัด "${placeName}" เรียบร้อย` });
+      } catch (e) {
+        console.error('share failed', e);
+        GoogleModal.fire({
+          title: 'บันทึกไม่สำเร็จ',
+          text: 'ไม่สามารถบันทึกพิกัดได้ในขณะนี้ กรุณาลองใหม่',
+          icon: 'error',
+          confirmButtonText: 'ตกลง'
+        });
+      } finally {
+        setLoading(false);
+        btnShare.disabled = false;
+      }
+    }
+
+    async function promptForPlaceName() {
+      const { value: placeName } = await GoogleModal.fire({
         title: 'ระบุชื่อสถานที่',
         input: 'text',
         inputLabel: 'กรุณาใส่ชื่อสถานที่ที่คุณต้องการปักหมุด',
         inputPlaceholder: 'เช่น บ้านของฉัน, ที่ทำงาน, ร้านกาแฟโปรด',
         showCancelButton: true,
-        confirmButtonText: 'แชร์เลย!',
+        confirmButtonText: 'แชร์พิกัด',
         cancelButtonText: 'ยกเลิก',
         inputValidator: (value) => {
-            if (!value) {
-                return 'คุณต้องใส่ชื่อสถานที่!'
-            }
+          if (!value || !value.trim()) {
+            return 'กรุณาระบุชื่อสถานที่ก่อนแชร์';
+          }
         }
-    });
+      });
 
-    if (placeName) {
-        shareAndSave(placeName);
+      if (placeName && placeName.trim()) {
+        shareAndSave(placeName.trim());
+      }
     }
-  }
 
-  // 6) Share Flex message
-async function shareTarget() {
-  if (!meProfile) await initializeLiff();
-  if (!myCoords) return Swal.fire('Error','ยังไม่ระบุตำแหน่งของคุณ','warning');
-  const [lat, lng] = myCoords;
+    // ==================== 6) SHARE FLEX MESSAGE ====================
+    async function shareTarget() {
+      if (!meProfile) await initializeLiff();
+      if (!myCoords) {
+        return GoogleModal.fire({
+          title: 'ยังไม่พบตำแหน่งของคุณ',
+          text: 'กรุณาเปิดสิทธิ์ GPS ก่อนแชร์ผ่าน LINE',
+          icon: 'warning',
+          confirmButtonText: 'ตกลง'
+        });
+      }
 
-  const flexMessage = {
-    type: 'flex',
-    altText: 'ตำแหน่งของฉัน',
-    contents: {
-      type: 'bubble',
-      hero: {
-        type: 'image',
-        url: meProfile.pictureUrl,
-        size: 'full',
-        aspectRatio: '1:1',
-        aspectMode: 'cover'
-      },
-      body: {
-        type: 'box',
-        layout: 'vertical',
-        contents: [
-          { type: 'text', text:`${meProfile.displayName} อยู่ที่นี่`, weight:'bold', size:'md', margin:'md' },
-          { type: 'text', text:`Latitude: ${lat.toFixed(6)}\nLongitude: ${lng.toFixed(6)}`, wrap:true, margin:'sm' }
-        ]
-      },
-      footer: {
-        type: 'box',
-        layout: 'vertical',
-        spacing: 'sm',
-        contents: [
-          {
-            type:'button',
-            style:'primary',
-            action:{
-              type:'uri',
-              label:'นำทางไปยังตำแหน่งนี้',
-              // <-- omit origin so Maps uses your device location automatically
-              uri: `https://www.google.com/maps/dir/?api=1`
-                 + `&destination=${lat},${lng}`
-            }
-          }
-        ]
-      }
-    }
-  };
+      const [lat, lng] = myCoords;
 
-  if (liff.isInClient() && liff.isApiAvailable('shareTargetPicker')) {
-    try { await liff.shareTargetPicker([flexMessage]); return; }
-    catch (e) { console.warn(e); }
-  }
+      if (meProfile && typeof liff !== 'undefined' && liff.isInClient() && liff.isApiAvailable('shareTargetPicker')) {
+        const flexMessage = {
+          type: 'flex',
+          altText: 'ตำแหน่งของฉัน',
+          contents: {
+            type: 'bubble',
+            hero: {
+              type: 'image',
+              url: meProfile.pictureUrl,
+              size: 'full',
+              aspectRatio: '1:1',
+              aspectMode: 'cover'
+            },
+            body: {
+              type: 'box',
+              layout: 'vertical',
+              contents: [
+                { type: 'text', text: `${meProfile.displayName} อยู่ที่นี่`, weight: 'bold', size: 'md', margin: 'md' },
+                { type: 'text', text: `Latitude: ${lat.toFixed(6)}\nLongitude: ${lng.toFixed(6)}`, wrap: true, margin: 'sm' }
+              ]
+            },
+            footer: {
+              type: 'box',
+              layout: 'vertical',
+              spacing: 'sm',
+              contents: [
+                {
+                  type: 'button',
+                  style: 'primary',
+                  action: {
+                    type: 'uri',
+                    label: 'นำทางไปยังตำแหน่งนี้',
+                    uri: `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+                  }
+                }
+              ]
+            }
+          }
+        };
 
-  // fallback
-  window.open(
-    `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(
-       `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
-    )}`,
-    '_blank'
-  );
-}
+        try {
+          await liff.shareTargetPicker([flexMessage]);
+          return;
+        } catch (e) {
+          console.warn(e);
+        }
+      }
 
+      window.open(
+        `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(
+          `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+        )}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    }
 
-  // 7) DOM Ready
-  $(async () => {
-    await initializeLiff();
-    initMap();
-    // <!-- UPDATED 9: Changed the click event to call our new prompt function -->
-    $('#btn-share').click(promptForPlaceName);
-    $('#btn-picker').click(shareTarget);
-    $('#btn-refresh').click(initializeLiff);
-  });
-</script>
-    
-    <div class="w-full mt-4">
-<!-- Footer -->
-<footer class="bg-white border-t border-gray-200 py-4">
-<div class="container mx-auto px-4 text-center text-sm">
-<p>© <script>document.write(new Date().getFullYear());</script> Copyright | พัฒนาโดยครูสิทธิชาติ สิทธิ
-<a href="https://www.facebook.com/SanwithzWebapp" target="_blank"><i class="fa-brands fa-facebook  text-blue-500 hover:text-blue-700"></i></a>
-<a href="https://www.youtube.com/@Sanwithz" target="_blank"><i class="fa-brands fa-youtube text-red-500 hover:text-red-700"></i></a></p>
-</div>
-</footer>
-</div>
-    
+    // ==================== 7) MAP CONTROLS & FILTERS ====================
+    function fitAllPins() {
+      const points = [];
+      if (myCoords) points.push(myCoords);
+      friendsData.forEach((f) => points.push([f.lat, f.lng]));
+
+      if (points.length === 0) return;
+      if (points.length === 1) {
+        map.flyTo(points[0], 15, { duration: 0.7 });
+      } else {
+        map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 16 });
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById('btn-share').addEventListener('click', promptForPlaceName);
+      document.getElementById('btn-picker').addEventListener('click', shareTarget);
+      document.getElementById('btn-refresh').addEventListener('click', initializeLiff);
+      elReloadBtn.addEventListener('click', loadFriendsOnMap);
+
+      // Map controls
+      document.getElementById('btn-locate').addEventListener('click', () => locateUser({ initialLoad: false }));
+      document.getElementById('btn-zoom-in').addEventListener('click', () => map.zoomIn());
+      document.getElementById('btn-zoom-out').addEventListener('click', () => map.zoomOut());
+      document.getElementById('btn-fit-all').addEventListener('click', fitAllPins);
+
+      elLayerBtn.addEventListener('click', () => {
+        const mapEl = document.getElementById('map');
+        isSatellite = !isSatellite;
+        if (isSatellite) {
+          map.removeLayer(baseLayerClean);
+          baseLayerSatellite.addTo(map);
+          mapEl.classList.remove('map-clean-tone');
+        } else {
+          map.removeLayer(baseLayerSatellite);
+          baseLayerClean.addTo(map);
+          mapEl.classList.add('map-clean-tone');
+        }
+        elLayerBtn.classList.toggle('is-active', isSatellite);
+      });
+
+      // Search
+      elSearchInput.addEventListener('input', (evt) => {
+        searchQuery = evt.target.value;
+        elSearchClear.classList.toggle('visible', searchQuery.length > 0);
+        renderFriendList();
+      });
+
+      elSearchClear.addEventListener('click', () => {
+        searchQuery = '';
+        elSearchInput.value = '';
+        elSearchClear.classList.remove('visible');
+        renderFriendList();
+        elSearchInput.focus();
+      });
+
+      elSearchInput.addEventListener('keydown', (evt) => {
+        if (evt.key === 'Escape' && searchQuery) {
+          elSearchClear.click();
+        }
+      });
+
+      // Sort chips
+      document.querySelectorAll('.filter-chip[data-sort]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const nextMode = chip.dataset.sort;
+          if (nextMode === 'nearest' && !myCoords) {
+            GoogleToast.fire({ title: 'กำลังรอตำแหน่ง GPS เพื่อเรียงตามระยะทาง' });
+          }
+          sortMode = nextMode;
+          document.querySelectorAll('.filter-chip[data-sort]').forEach((c) => {
+            c.classList.toggle('active', c.dataset.sort === sortMode);
+          });
+          renderFriendList();
+        });
+      });
+    }
+
+    // ==================== BOOTSTRAP ====================
+    document.addEventListener('DOMContentLoaded', async () => {
+      bindEvents();
+      await initializeLiff();
+      initMap();
+    });
+  </script>
 </body>
 </html>
